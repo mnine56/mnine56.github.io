@@ -6,99 +6,315 @@
 <title>MNINE STUDIOS — adidas Handball Spezial 360° product spin</title>
 <meta name="description" content="MNINE STUDIOS. 360° product spin, shot in studio, true color. Giro 360° de producto, fotografiado en estudio, color real.">
 <style>
-  html, body { margin: 0; background: #f6f6f6; font-family: Arial, Helvetica, sans-serif; color: #222; }
-  header {
-    background: #fff; border-bottom: 1px solid #e6e6e6;
-    padding: 18px 20px 16px; box-sizing: border-box;
+  html, body { margin: 0; height: 100%; background: #f6f6f6; font-family: Arial, Helvetica, sans-serif; color: #222; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  #top {
+    flex: 0 0 auto; background: #fff; border-bottom: 1px solid #e6e6e6;
+    padding: 12px 18px 10px; box-sizing: border-box;
   }
-  .brand { margin: 0; font-size: 13px; letter-spacing: 0.16em; font-weight: 700; }
-  h1 { margin: 8px 0 0; font-size: 22px; font-weight: 700; line-height: 1.25; }
-  .line { margin: 8px 0 0; font-size: 14px; color: #555; }
+  .brand { margin: 0; font-size: 12px; letter-spacing: 0.16em; font-weight: 700; }
+  h1 { margin: 4px 0 0; font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .line { margin: 4px 0 0; font-size: 13px; color: #555; }
   .line.es { color: #666; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; box-sizing: border-box; }
-  .feature {
-    background: #fff; border: 1px solid #e6e6e6; overflow: hidden;
+  #view { flex: 1 1 auto; display: flex; min-height: 0; }
+  #stage {
+    flex: 1 1 auto; position: relative; min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: grab; touch-action: none; user-select: none; background: #ececec;
   }
-  .feature video {
-    display: block; width: 100%; height: auto; background: #ececec;
-    aspect-ratio: 900 / 580;
+  #stage.drag { cursor: grabbing; }
+  #stage.zoom { cursor: move; }
+  canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+  #loader {
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    width: min(360px, 70vw); text-align: center; pointer-events: none;
   }
-  .caption {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-    gap: 8px 16px; padding: 12px 16px; border-top: 1px solid #e6e6e6; background: #fff;
+  #bar { height: 4px; background: #ddd; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  #fill { height: 100%; width: 0; background: #222; }
+  #zoomRail {
+    flex: 0 0 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(255,255,255,0.92); border-left: 1px solid #e6e6e6; box-sizing: border-box;
   }
-  .caption strong { font-size: 14px; }
-  .caption span { font-size: 13px; color: #666; }
-  .viewer-block { margin-top: 28px; }
-  .viewer-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 10px;
+  #zoomBar {
+    width: 32px; height: min(240px, 38vh); margin: 0;
+    writing-mode: vertical-lr; direction: rtl; accent-color: #222;
   }
-  .viewer-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
-  .viewer-head a {
-    color: #222; font-size: 14px; text-decoration: none;
-    border: 1px solid #ccc; background: #fff; border-radius: 999px; padding: 8px 14px;
+  #zoomRail button { width: 36px; height: 36px; padding: 0; font-size: 20px; line-height: 1; }
+  #ui {
+    flex: 0 0 auto; min-height: 88px;
+    display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    padding: 12px 18px; box-sizing: border-box; background: #fff; border-top: 1px solid #e6e6e6;
   }
-  .viewer-head a:hover { background: #f3f3f3; }
-  .viewer-frame {
-    width: 100%; height: min(78vh, 760px); min-height: 520px;
-    border: 1px solid #e6e6e6; background: #f6f6f6; display: block;
-  }
+  #uiTop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  #rotateRow { display: flex; align-items: center; gap: 10px; width: 100%; }
+  #rotateRow label { font-size: 12px; color: #666; white-space: nowrap; }
+  #rotate { flex: 1; accent-color: #222; }
+  button { border: 1px solid #ccc; background: #fff; border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  button:hover { background: #f3f3f3; }
+  a { color: #222; font-size: 14px; }
+  #hint { font-size: 13px; color: #666; }
+  #deg { min-width: 52px; font-variant-numeric: tabular-nums; font-size: 13px; color: #555; }
   @media (max-width: 640px) {
-    header { padding: 16px 16px 14px; }
-    h1 { font-size: 20px; }
-    main { padding: 14px 12px 32px; }
-    .viewer-frame { height: 72vh; min-height: 480px; }
+    #top { padding: 10px 14px 8px; }
+    h1 { font-size: 16px; }
+    .line { font-size: 12px; }
+    #zoomRail { flex-basis: 48px; }
+    #ui { padding: 10px 12px; }
+    #hint { font-size: 12px; }
   }
 </style>
 </head>
 <body>
-  <header>
+  <header id="top">
     <p class="brand">MNINE STUDIOS</p>
     <h1>adidas Handball Spezial</h1>
     <p class="line">360° product spin, shot in studio, true color</p>
     <p class="line es" lang="es">Giro 360° de producto, fotografiado en estudio, color real</p>
   </header>
-  <main>
-    <section class="feature" aria-label="360° product spin">
-      <video
-        id="spin"
-        autoplay
-        muted
-        loop
-        playsinline
-        webkit-playsinline
-        poster="assets/handball-spezial-360-poster.jpg"
-        preload="auto"
-        disablepictureinpicture
-      >
-        <source src="assets/handball-spezial-360.mp4" type="video/mp4">
-      </video>
-      <div class="caption">
-        <strong>Cognac suede</strong>
-        <span>360° product spin</span>
-      </div>
-    </section>
-
-    <section class="viewer-block" aria-label="Handball Spezial 360° view">
-      <div class="viewer-head">
-        <h2>Handball Spezial · 360°</h2>
-        <a href="/spin/">Open full view</a>
-      </div>
-      <iframe class="viewer-frame" src="/spin/" title="Handball Spezial 360° view"></iframe>
-    </section>
-  </main>
+  <div id="view">
+    <div id="stage">
+      <canvas id="cv" width="900" height="580"></canvas>
+      <div id="loader"><div id="pct">Loading 0%</div><div id="bar"><div id="fill"></div></div></div>
+    </div>
+    <div id="zoomRail" aria-label="Zoom">
+      <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+      <input id="zoomBar" type="range" min="100" max="300" value="100" step="1" aria-label="Zoom level">
+      <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+  <div id="ui">
+    <div id="uiTop">
+      <span id="deg">0°</span>
+      <span id="hint">Drag to spin · Pinch, wheel, or buttons to zoom</span>
+      <a href="/spin/">Handball Spezial</a>
+    </div>
+    <div id="rotateRow">
+      <label for="rotate">360°</label>
+      <input id="rotate" type="range" min="0" max="148" value="0" step="1" aria-label="360 degree rotation">
+    </div>
+  </div>
+  <noscript>
+    <p style="padding:18px">adidas Handball Spezial. 360° product spin, shot in studio, true color.</p>
+    <img src="spin360/studio/c_000.jpg" alt="adidas Handball Spezial" width="900" height="580" style="max-width:100%;height:auto">
+  </noscript>
 <script>
-(function () {
-  var video = document.getElementById("spin");
-  if (!video) return;
-  video.muted = true;
-  video.defaultMuted = true;
-  video.setAttribute("muted", "");
-  video.setAttribute("playsinline", "");
-  var play = video.play();
-  if (play && typeof play.catch === "function") play.catch(function () {});
-})();
+const N = 149;
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 3;
+const frames = new Array(N);
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const stage = document.getElementById("stage");
+const rotate = document.getElementById("rotate");
+const zoomBar = document.getElementById("zoomBar");
+const zoomIn = document.getElementById("zoomIn");
+const zoomOut = document.getElementById("zoomOut");
+const deg = document.getElementById("deg");
+const loader = document.getElementById("loader");
+const fill = document.getElementById("fill");
+const pct = document.getElementById("pct");
+const pointers = new Map();
+let loaded = 0, ready = false, index = 0, zoom = 1, panX = 0, panY = 0;
+let dragging = false, lastX = 0, lastY = 0, auto = true, raf = 0;
+let pinchDist = 0, pinchZoom = 1;
+let syncingRotate = false, syncingZoom = false;
+let drawW = 900, drawH = 580;
+
+function clampZoom(z) { return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)); }
+function wrap(i) { return ((i % N) + N) % N; }
+
+function resizeCanvas() {
+  const rect = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(1, Math.round(rect.width * dpr));
+  cv.height = Math.max(1, Math.round(rect.height * dpr));
+  clampPan();
+  draw();
+}
+
+function fitSize(img) {
+  const scale = Math.min(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
+  drawW = img.naturalWidth * scale;
+  drawH = img.naturalHeight * scale;
+}
+
+function canvasPoint(clientX, clientY) {
+  const rect = cv.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left) * (cv.width / Math.max(rect.width, 1)),
+    y: (clientY - rect.top) * (cv.height / Math.max(rect.height, 1))
+  };
+}
+
+function clampPan() {
+  const maxX = Math.max(0, (drawW * zoom - cv.width) / 2);
+  const maxY = Math.max(0, (drawH * zoom - cv.height) / 2);
+  panX = Math.min(maxX, Math.max(-maxX, panX));
+  panY = Math.min(maxY, Math.max(-maxY, panY));
+}
+
+function applyZoom(z) {
+  zoom = clampZoom(z);
+  if (zoom <= 1.01) { panX = 0; panY = 0; }
+  clampPan();
+  syncingZoom = true;
+  zoomBar.value = String(Math.round(zoom * 100));
+  syncingZoom = false;
+  stage.classList.toggle("zoom", zoom > 1.01);
+  draw();
+}
+
+function stopAuto() {
+  auto = false;
+  cancelAnimationFrame(raf);
+}
+
+function draw() {
+  const shown = Math.round(wrap(index));
+  const img = frames[shown];
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#ececec";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!img || !img.complete || !img.naturalWidth) return;
+  fitSize(img);
+  clampPan();
+  ctx.translate(cv.width / 2 + panX, cv.height / 2 + panY);
+  ctx.scale(zoom, zoom);
+  ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+  syncingRotate = true;
+  rotate.value = String(shown);
+  syncingRotate = false;
+  deg.textContent = Math.round(shown / N * 360) + "°";
+}
+
+function tick() {
+  if (auto && !dragging && pointers.size === 0) {
+    index = wrap(index + 0.18);
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+}
+function kick() { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+function pointerList() { return Array.from(pointers.values()); }
+function pinchDistance() {
+  const pts = pointerList();
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
+for (let i = 0; i < N; i++) {
+  const img = new Image();
+  img.onload = img.onerror = () => {
+    loaded++;
+    const p = Math.round(loaded / N * 100);
+    fill.style.width = p + "%";
+    pct.textContent = "Loading " + p + "%";
+    if (i === 0) draw();
+    if (loaded === N) {
+      ready = true;
+      loader.style.display = "none";
+      draw();
+      kick();
+    }
+  };
+  img.src = "spin360/studio/c_" + String(i).padStart(3, "0") + ".jpg";
+  frames[i] = img;
+}
+
+stage.addEventListener("pointerdown", (e) => {
+  if (!ready) return;
+  stopAuto();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add("drag");
+  if (pointers.size === 1) {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  } else if (pointers.size === 2) {
+    dragging = false;
+    pinchDist = pinchDistance();
+    pinchZoom = zoom;
+  }
+});
+
+stage.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size >= 2) {
+    const dist = pinchDistance();
+    if (pinchDist > 0) applyZoom(pinchZoom * (dist / pinchDist));
+    return;
+  }
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  if (zoom > 1.01) {
+    const prev = canvasPoint(e.clientX - dx, e.clientY - dy);
+    const next = canvasPoint(e.clientX, e.clientY);
+    panX += next.x - prev.x;
+    panY += next.y - prev.y;
+    clampPan();
+    draw();
+  } else {
+    const width = Math.max(stage.clientWidth, 280);
+    index = wrap(index - dx * (N / width));
+    draw();
+  }
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchDist = 0;
+  if (pointers.size === 1) {
+    const remaining = pointerList()[0];
+    dragging = true;
+    lastX = remaining.x;
+    lastY = remaining.y;
+  }
+  if (pointers.size === 0) {
+    dragging = false;
+    stage.classList.remove("drag");
+  }
+}
+stage.addEventListener("pointerup", endPointer);
+stage.addEventListener("pointercancel", endPointer);
+
+stage.addEventListener("wheel", (e) => {
+  if (!ready) return;
+  e.preventDefault();
+  stopAuto();
+  applyZoom(zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+}, { passive: false });
+
+zoomBar.addEventListener("input", () => {
+  if (syncingZoom) return;
+  stopAuto();
+  applyZoom(Number(zoomBar.value) / 100);
+});
+zoomIn.addEventListener("click", () => { stopAuto(); applyZoom(zoom + 0.25); });
+zoomOut.addEventListener("click", () => { stopAuto(); applyZoom(zoom - 0.25); });
+
+rotate.addEventListener("input", () => {
+  if (syncingRotate) return;
+  stopAuto();
+  index = Number(rotate.value);
+  draw();
+});
+
+window.addEventListener("keydown", (e) => {
+  if (!ready) return;
+  if (e.key === "ArrowRight") { stopAuto(); index = wrap(index + 1); draw(); }
+  if (e.key === "ArrowLeft") { stopAuto(); index = wrap(index - 1); draw(); }
+  if (e.key === "+" || e.key === "=") { stopAuto(); applyZoom(zoom + 0.25); }
+  if (e.key === "-" || e.key === "_") { stopAuto(); applyZoom(zoom - 0.25); }
+});
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
 </script>
 </body>
 </html>
